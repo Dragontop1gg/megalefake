@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Air Quality Demo</title>
+    {% load static predictor_extras %}
+    <link rel="stylesheet" href="{% static 'predictor/style.css' %}">
+</head>
+<body>
+    <main class="container">
+        <section class="card">
+            <h1>Air Quality Prediction Demo</h1>
+            <p class="hint">
+                Enter feature values or use autofill. This is optimized for quick jury demonstrations.
+            </p>
+
+            {% if error %}
+                <div class="message error">{{ error }}</div>
+            {% endif %}
+
+            {% if prediction is not None %}
+                <div class="message success">Model prediction: <strong>{{ prediction }}</strong></div>
+            {% endif %}
+
+            <form method="post" id="predict-form">
+                {% csrf_token %}
+                <label for="city-preset" class="preset-label">
+                    City (fake data)
+                    <select id="city-preset" name="city_preset">
+                        {% for city in city_options %}
+                            <option value="{{ city }}" {% if city == selected_city %}selected{% endif %}>
+                                {{ city|title }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </label>
+
+                <div class="grid">
+                    {% for key in feature_keys %}
+                        <label for="{{ key }}">
+                            {{ feature_labels|get_item:key }}
+                            <input
+                                type="number"
+                                step="any"
+                                id="{{ key }}"
+                                name="{{ key }}"
+                                value="{{ submitted_values|get_item:key }}"
+                                required
+                            >
+                        </label>
+                    {% endfor %}
+                </div>
+
+                <div class="actions">
+                    <button type="button" class="btn secondary" id="fill-fake">Autofill fake data</button>
+                    <button type="button" class="btn secondary" id="clear-form">Reset</button>
+                    <button type="submit" class="btn primary">Get prediction</button>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    {{ fake_city_data|json_script:"fake-city-data" }}
+    <script src="{% static 'predictor/script.js' %}"></script>
+</body>
+</html>
